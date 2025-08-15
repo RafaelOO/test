@@ -1,0 +1,264 @@
+/* Modal Overlay */
+.modal__overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(2px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: modalOverlayFadeIn 0.2s ease-out;
+}
+
+/* Modal Base Styles */
+.modal {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  max-height: 90vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+  animation: modalSlideIn 0.2s ease-out;
+  position: relative;
+}
+
+/* Modal Sizes */
+.modal--sm {
+  max-width: 400px;
+}
+
+.modal--md {
+  max-width: 500px;
+}
+
+.modal--lg {
+  max-width: 700px;
+}
+
+.modal--xl {
+  max-width: 900px;
+}
+
+/* Modal Header */
+.modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem 1.5rem 1rem 1.5rem;
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+.modal__title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0;
+  line-height: 1.5;
+  padding-right: 1rem;
+}
+
+.modal__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  background: none;
+  border-radius: 4px;
+  color: #6b7280;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+  flex-shrink: 0;
+  outline: none;
+}
+
+.modal__close:hover {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+.modal__close:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.modal__close:active {
+  background-color: #e5e7eb;
+}
+
+.modal__close-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Modal Content */
+.modal__content {
+  padding: 1rem 1.5rem 1.5rem 1.5rem;
+  overflow-y: auto;
+  flex: 1;
+  color: #374151;
+  line-height: 1.6;
+}
+
+/* Animations */
+@keyframes modalOverlayFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .modal__overlay {
+    padding: 0.5rem;
+    align-items: flex-end;
+  }
+  
+  .modal {
+    max-height: 95vh;
+    border-radius: 8px 8px 0 0;
+    animation: modalSlideUp 0.2s ease-out;
+  }
+  
+  .modal--sm,
+  .modal--md,
+  .modal--lg,
+  .modal--xl {
+    max-width: none;
+    width: 100%;
+  }
+  
+  .modal__header {
+    padding: 1rem 1rem 0.75rem 1rem;
+  }
+  
+  .modal__title {
+    font-size: 1.125rem;
+  }
+  
+  .modal__content {
+    padding: 0.75rem 1rem 1rem 1rem;
+  }
+}
+
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .modal {
+    border: 2px solid #000;
+  }
+  
+  .modal__header {
+    border-bottom-width: 2px;
+    border-bottom-color: #000;
+  }
+  
+  .modal__close {
+    border: 1px solid #000;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .modal__overlay,
+  .modal {
+    animation: none;
+  }
+  
+  .modal__close {
+    transition: none;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .modal__overlay {
+    background-color: rgba(0, 0, 0, 0.8);
+  }
+  
+  .modal {
+    background-color: #1f2937;
+    color: #e5e7eb;
+  }
+  
+  .modal__header {
+    border-bottom-color: #374151;
+  }
+  
+  .modal__title {
+    color: #f9fafb;
+  }
+  
+  .modal__close {
+    color: #d1d5db;
+  }
+  
+  .modal__close:hover {
+    background-color: #374151;
+    color: #f9fafb;
+  }
+  
+  .modal__close:active {
+    background-color: #4b5563;
+  }
+  
+  .modal__content {
+    color: #e5e7eb;
+  }
+}
+
+/* Focus management */
+.modal:focus {
+  outline: none;
+}
+
+/* Prevent scrolling on body when modal is open */
+body.modal-open {
+  overflow: hidden;
+}
+
+/* Accessibility improvements */
+@media (prefers-reduced-motion: no-preference) {
+  .modal {
+    animation-duration: 0.2s;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .modal__overlay {
+    animation-duration: 0.15s;
+    animation-timing-function: ease-out;
+  }
+}

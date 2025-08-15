@@ -1,0 +1,159 @@
+.wallet-login-buttons {
+  margin: 1.5rem 0;
+}
+
+.wallet-login-buttons__divider {
+  text-align: center;
+  margin-bottom: 1rem;
+  position: relative;
+}
+
+.wallet-login-buttons__divider::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: #e9ecef;
+}
+
+.wallet-login-buttons__divider span {
+  background-color: white;
+  color: #6c757d;
+  font-size: 0.875rem;
+  padding: 0 1rem;
+  position: relative;
+  z-index: 1;
+}
+
+.wallet-login-buttons__container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.75rem;
+}
+
+.wallet-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  background-color: white;
+  color: #495057;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  min-height: 80px;
+  position: relative;
+}
+
+.wallet-button:hover:not(:disabled) {
+  border-color: #adb5bd;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+}
+
+.wallet-button:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.wallet-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.wallet-button--installed {
+  border-color: #28a745;
+}
+
+.wallet-button--installed:hover:not(:disabled) {
+  border-color: #1e7e34;
+  background-color: #f8fff9;
+}
+
+.wallet-button--not-installed {
+  border-color: #ffc107;
+  background-color: #fffdf7;
+}
+
+.wallet-button--not-installed:hover:not(:disabled) {
+  border-color: #e0a800;
+  background-color: #fffcf0;
+}
+
+.wallet-button__icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.wallet-button__icon--placeholder {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #6c757d;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 1.2rem;
+}
+
+.wallet-button__name {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.wallet-button__status {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background-color: #007bff;
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.2rem 0.4rem;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.wallet-button--not-installed .wallet-button__status {
+  background-color: #ffc107;
+  color: #212529;
+}
+
+@media (max-width: 480px) {
+  .wallet-login-buttons__container {
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  .wallet-button {
+    padding: 0.75rem;
+    min-height: 70px;
+    font-size: 0.8rem;
+  }
+  
+  .wallet-button__icon,
+  .wallet-button__icon--placeholder {
+    width: 28px;
+    height: 28px;
+  }
+  
+  .wallet-button__name {
+    font-size: 0.8rem;
+  }
+  
+  .wallet-button__status {
+    font-size: 0.65rem;
+    padding: 0.15rem 0.3rem;
+  }
+}

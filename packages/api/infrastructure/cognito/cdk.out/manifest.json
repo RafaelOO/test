@@ -1,0 +1,149 @@
+{
+  "version": "36.0.0",
+  "artifacts": {
+    "UspCognitoStack-dev.assets": {
+      "type": "cdk:asset-manifest",
+      "properties": {
+        "file": "UspCognitoStack-dev.assets.json",
+        "requiresBootstrapStackVersion": 6,
+        "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
+      }
+    },
+    "UspCognitoStack-dev": {
+      "type": "aws:cloudformation:stack",
+      "environment": "aws://938441587313/us-east-1",
+      "properties": {
+        "templateFile": "UspCognitoStack-dev.template.json",
+        "terminationProtection": false,
+        "tags": {
+          "Component": "Authentication",
+          "Environment": "dev",
+          "Project": "UniversalStampsProtocol"
+        },
+        "validateOnSynth": false,
+        "assumeRoleArn": "arn:${AWS::Partition}:iam::938441587313:role/cdk-hnb659fds-deploy-role-938441587313-us-east-1",
+        "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::938441587313:role/cdk-hnb659fds-cfn-exec-role-938441587313-us-east-1",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-938441587313-us-east-1/404cd07022b0619d224b86cba4f9b07aa991d5d8dfaaf12eabfb67f778717b9f.json",
+        "requiresBootstrapStackVersion": 6,
+        "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
+        "additionalDependencies": [
+          "UspCognitoStack-dev.assets"
+        ],
+        "lookupRole": {
+          "arn": "arn:${AWS::Partition}:iam::938441587313:role/cdk-hnb659fds-lookup-role-938441587313-us-east-1",
+          "requiresBootstrapStackVersion": 8,
+          "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
+        }
+      },
+      "dependencies": [
+        "UspCognitoStack-dev.assets"
+      ],
+      "metadata": {
+        "/UspCognitoStack-dev": [
+          {
+            "type": "aws:cdk:stack-tags",
+            "data": [
+              {
+                "Key": "Component",
+                "Value": "Authentication"
+              },
+              {
+                "Key": "Environment",
+                "Value": "dev"
+              },
+              {
+                "Key": "Project",
+                "Value": "UniversalStampsProtocol"
+              }
+            ]
+          }
+        ],
+        "/UspCognitoStack-dev/UspUserPool/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "UspUserPool70906429"
+          }
+        ],
+        "/UspCognitoStack-dev/UspWebClient/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "UspWebClient24274828"
+          }
+        ],
+        "/UspCognitoStack-dev/UspUserPoolDomain/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "UspUserPoolDomain91AD684A"
+          }
+        ],
+        "/UspCognitoStack-dev/UspIdentityPool": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "UspIdentityPool"
+          }
+        ],
+        "/UspCognitoStack-dev/CognitoAuthenticatedRole/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "CognitoAuthenticatedRole5CA1BC89"
+          }
+        ],
+        "/UspCognitoStack-dev/IdentityPoolRoleAttachment": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "IdentityPoolRoleAttachment"
+          }
+        ],
+        "/UspCognitoStack-dev/UserPoolId": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "UserPoolId"
+          }
+        ],
+        "/UspCognitoStack-dev/UserPoolClientId": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "UserPoolClientId"
+          }
+        ],
+        "/UspCognitoStack-dev/UserPoolDomain": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "UserPoolDomain"
+          }
+        ],
+        "/UspCognitoStack-dev/IdentityPoolId": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "IdentityPoolId"
+          }
+        ],
+        "/UspCognitoStack-dev/CDKMetadata/Default": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "CDKMetadata"
+          }
+        ],
+        "/UspCognitoStack-dev/BootstrapVersion": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "BootstrapVersion"
+          }
+        ],
+        "/UspCognitoStack-dev/CheckBootstrapVersion": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "CheckBootstrapVersion"
+          }
+        ]
+      },
+      "displayName": "UspCognitoStack-dev"
+    },
+    "Tree": {
+      "type": "cdk:tree",
+      "properties": {
+        "file": "tree.json"
+      }
+    }
+  }
+}

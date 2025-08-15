@@ -1,0 +1,4 @@
+FAIL src/config/__tests__/redis.test.ts
+Test Suites: 1 failed, 1 of 12 total
+Tests:       6 failed, 31 passed, 37 total
+Time:        1.594 s, estimated 4 s

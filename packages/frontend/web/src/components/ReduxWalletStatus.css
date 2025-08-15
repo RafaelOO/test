@@ -1,0 +1,322 @@
+/**
+ * Styles for Redux Wallet Status Component
+ */
+
+.redux-wallet-status {
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 20px;
+  margin: 16px 0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.wallet-status-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.wallet-status-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* Status Indicators */
+.status-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: bold;
+  color: white;
+}
+
+.status-indicator.connecting {
+  background-color: #ff9500;
+  animation: spin 1s linear infinite;
+}
+
+.status-indicator.connected {
+  background-color: #4caf50;
+}
+
+.status-indicator.error {
+  background-color: #f44336;
+}
+
+.status-indicator.disconnected {
+  background-color: #9e9e9e;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Connection Error */
+.connection-error {
+  background-color: #ffebee;
+  border: 1px solid #ffcdd2;
+  border-radius: 4px;
+  padding: 12px;
+  margin-bottom: 16px;
+  color: #d32f2f;
+  font-size: 14px;
+}
+
+.connection-error p {
+  margin: 0 0 4px 0;
+}
+
+/* Wallet Providers */
+.wallet-providers h4 {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #666;
+}
+
+.provider-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.provider-button {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.provider-button:hover:not(:disabled) {
+  border-color: #2196f3;
+  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.2);
+}
+
+.provider-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.provider-button.connected {
+  border-color: #4caf50;
+  background-color: #f1f8e9;
+}
+
+.provider-button.not-installed {
+  border-color: #ff9800;
+  background-color: #fff3e0;
+}
+
+.provider-icon {
+  width: 24px;
+  height: 24px;
+  margin-right: 12px;
+  border-radius: 4px;
+}
+
+.provider-name {
+  font-weight: 500;
+  color: #333;
+}
+
+.not-installed-badge,
+.connected-badge {
+  margin-left: auto;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 500;
+}
+
+.not-installed-badge {
+  background-color: #ff9800;
+  color: white;
+}
+
+.connected-badge {
+  background-color: #4caf50;
+  color: white;
+}
+
+/* Wallet Info */
+.wallet-info {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.wallet-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wallet-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+}
+
+.wallet-details {
+  flex: 1;
+}
+
+.wallet-name {
+  font-weight: 600;
+  font-size: 16px;
+  color: #333;
+}
+
+.wallet-address {
+  font-size: 12px;
+  color: #666;
+  font-family: 'Monaco', 'Menlo', monospace;
+}
+
+/* Balance Section */
+.wallet-balance {
+  background-color: #f8f9fa;
+  border-radius: 6px;
+  padding: 16px;
+  border: 1px solid #e9ecef;
+}
+
+.balance-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.balance-section label {
+  font-weight: 600;
+  color: #495057;
+}
+
+.balance-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #28a745;
+  font-family: 'Monaco', 'Menlo', monospace;
+}
+
+.balance-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #dee2e6;
+}
+
+.balance-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #6c757d;
+}
+
+.balance-item span:last-child {
+  font-family: 'Monaco', 'Menlo', monospace;
+  font-weight: 500;
+}
+
+.refresh-button {
+  background-color: #6c757d;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.refresh-button:hover {
+  background-color: #5a6268;
+}
+
+/* Wallet Actions */
+.wallet-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.disconnect-button {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.disconnect-button:hover {
+  background-color: #c82333;
+}
+
+/* Debug Info */
+.debug-info {
+  margin-top: 16px;
+  padding: 12px;
+  background-color: #f1f3f4;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.debug-info summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #5f6368;
+  margin-bottom: 8px;
+}
+
+.debug-info pre {
+  margin: 0;
+  color: #3c4043;
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .redux-wallet-status {
+    padding: 16px;
+    margin: 12px 0;
+  }
+  
+  .wallet-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .balance-section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  
+  .provider-button {
+    padding: 10px 12px;
+  }
+}

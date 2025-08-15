@@ -1,0 +1,466 @@
+{
+  "version": "tree-0.1",
+  "tree": {
+    "id": "App",
+    "path": "",
+    "children": {
+      "UspCognitoStack-dev": {
+        "id": "UspCognitoStack-dev",
+        "path": "UspCognitoStack-dev",
+        "children": {
+          "UspUserPool": {
+            "id": "UspUserPool",
+            "path": "UspCognitoStack-dev/UspUserPool",
+            "children": {
+              "Resource": {
+                "id": "Resource",
+                "path": "UspCognitoStack-dev/UspUserPool/Resource",
+                "attributes": {
+                  "aws:cdk:cloudformation:type": "AWS::Cognito::UserPool",
+                  "aws:cdk:cloudformation:props": {
+                    "accountRecoverySetting": {
+                      "recoveryMechanisms": [
+                        {
+                          "name": "verified_email",
+                          "priority": 1
+                        }
+                      ]
+                    },
+                    "adminCreateUserConfig": {
+                      "allowAdminCreateUserOnly": false,
+                      "inviteMessageTemplate": {
+                        "emailMessage": "Hello {username}, you have been invited to join USP. Your temporary password is {####}",
+                        "emailSubject": "Welcome to Universal Stamps Protocol",
+                        "smsMessage": "Welcome to USP! Your username is {username} and temporary password is {####}"
+                      }
+                    },
+                    "autoVerifiedAttributes": [
+                      "email"
+                    ],
+                    "deletionProtection": "INACTIVE",
+                    "deviceConfiguration": {
+                      "challengeRequiredOnNewDevice": true,
+                      "deviceOnlyRememberedOnUserPrompt": false
+                    },
+                    "emailConfiguration": {
+                      "replyToEmailAddress": "noreply@universalstamps.io",
+                      "emailSendingAccount": "COGNITO_DEFAULT"
+                    },
+                    "emailVerificationMessage": "The verification code to your new account is {####}",
+                    "emailVerificationSubject": "Verify your new account",
+                    "enabledMfas": [
+                      "SOFTWARE_TOKEN_MFA"
+                    ],
+                    "mfaConfiguration": "OPTIONAL",
+                    "policies": {
+                      "passwordPolicy": {
+                        "temporaryPasswordValidityDays": 7,
+                        "minimumLength": 12,
+                        "requireLowercase": true,
+                        "requireUppercase": true,
+                        "requireNumbers": true,
+                        "requireSymbols": true
+                      }
+                    },
+                    "schema": [
+                      {
+                        "name": "email",
+                        "mutable": true,
+                        "required": true
+                      },
+                      {
+                        "name": "given_name",
+                        "mutable": true,
+                        "required": true
+                      },
+                      {
+                        "name": "family_name",
+                        "mutable": true,
+                        "required": false
+                      },
+                      {
+                        "name": "role",
+                        "attributeDataType": "String",
+                        "mutable": false
+                      },
+                      {
+                        "name": "plan",
+                        "attributeDataType": "String",
+                        "mutable": true
+                      }
+                    ],
+                    "smsVerificationMessage": "The verification code to your new account is {####}",
+                    "userPoolTags": {
+                      "Component": "Authentication",
+                      "Environment": "dev",
+                      "Project": "UniversalStampsProtocol"
+                    },
+                    "usernameAttributes": [
+                      "email"
+                    ],
+                    "userPoolAddOns": {
+                      "advancedSecurityMode": "ENFORCED"
+                    },
+                    "userPoolName": "usp-users",
+                    "verificationMessageTemplate": {
+                      "defaultEmailOption": "CONFIRM_WITH_CODE",
+                      "emailMessage": "The verification code to your new account is {####}",
+                      "emailSubject": "Verify your new account",
+                      "smsMessage": "The verification code to your new account is {####}"
+                    }
+                  }
+                },
+                "constructInfo": {
+                  "fqn": "aws-cdk-lib.aws_cognito.CfnUserPool",
+                  "version": "2.133.0"
+                }
+              }
+            },
+            "constructInfo": {
+              "fqn": "aws-cdk-lib.aws_cognito.UserPool",
+              "version": "2.133.0"
+            }
+          },
+          "UspWebClient": {
+            "id": "UspWebClient",
+            "path": "UspCognitoStack-dev/UspWebClient",
+            "children": {
+              "Resource": {
+                "id": "Resource",
+                "path": "UspCognitoStack-dev/UspWebClient/Resource",
+                "attributes": {
+                  "aws:cdk:cloudformation:type": "AWS::Cognito::UserPoolClient",
+                  "aws:cdk:cloudformation:props": {
+                    "accessTokenValidity": 60,
+                    "allowedOAuthFlows": [
+                      "implicit",
+                      "code"
+                    ],
+                    "allowedOAuthFlowsUserPoolClient": true,
+                    "allowedOAuthScopes": [
+                      "email",
+                      "openid",
+                      "profile"
+                    ],
+                    "callbackUrLs": [
+                      "http://localhost:3000/auth/callback",
+                      "https://dev.universalstamps.io/auth/callback"
+                    ],
+                    "clientName": "usp-web-client",
+                    "explicitAuthFlows": [
+                      "ALLOW_USER_PASSWORD_AUTH",
+                      "ALLOW_ADMIN_USER_PASSWORD_AUTH",
+                      "ALLOW_USER_SRP_AUTH",
+                      "ALLOW_REFRESH_TOKEN_AUTH"
+                    ],
+                    "generateSecret": false,
+                    "idTokenValidity": 60,
+                    "logoutUrLs": [
+                      "http://localhost:3000/logout",
+                      "https://dev.universalstamps.io/logout"
+                    ],
+                    "preventUserExistenceErrors": "ENABLED",
+                    "readAttributes": [
+                      "custom:plan",
+                      "custom:role",
+                      "email",
+                      "email_verified",
+                      "family_name",
+                      "given_name"
+                    ],
+                    "refreshTokenValidity": 43200,
+                    "supportedIdentityProviders": [
+                      "COGNITO"
+                    ],
+                    "tokenValidityUnits": {
+                      "idToken": "minutes",
+                      "accessToken": "minutes",
+                      "refreshToken": "minutes"
+                    },
+                    "userPoolId": {
+                      "Ref": "UspUserPool70906429"
+                    },
+                    "writeAttributes": [
+                      "custom:plan",
+                      "email",
+                      "family_name",
+                      "given_name"
+                    ]
+                  }
+                },
+                "constructInfo": {
+                  "fqn": "aws-cdk-lib.aws_cognito.CfnUserPoolClient",
+                  "version": "2.133.0"
+                }
+              }
+            },
+            "constructInfo": {
+              "fqn": "aws-cdk-lib.aws_cognito.UserPoolClient",
+              "version": "2.133.0"
+            }
+          },
+          "UspUserPoolDomain": {
+            "id": "UspUserPoolDomain",
+            "path": "UspCognitoStack-dev/UspUserPoolDomain",
+            "children": {
+              "Resource": {
+                "id": "Resource",
+                "path": "UspCognitoStack-dev/UspUserPoolDomain/Resource",
+                "attributes": {
+                  "aws:cdk:cloudformation:type": "AWS::Cognito::UserPoolDomain",
+                  "aws:cdk:cloudformation:props": {
+                    "domain": "usp-dev",
+                    "userPoolId": {
+                      "Ref": "UspUserPool70906429"
+                    }
+                  }
+                },
+                "constructInfo": {
+                  "fqn": "aws-cdk-lib.aws_cognito.CfnUserPoolDomain",
+                  "version": "2.133.0"
+                }
+              }
+            },
+            "constructInfo": {
+              "fqn": "aws-cdk-lib.aws_cognito.UserPoolDomain",
+              "version": "2.133.0"
+            }
+          },
+          "UspIdentityPool": {
+            "id": "UspIdentityPool",
+            "path": "UspCognitoStack-dev/UspIdentityPool",
+            "attributes": {
+              "aws:cdk:cloudformation:type": "AWS::Cognito::IdentityPool",
+              "aws:cdk:cloudformation:props": {
+                "allowUnauthenticatedIdentities": false,
+                "cognitoIdentityProviders": [
+                  {
+                    "clientId": {
+                      "Ref": "UspWebClient24274828"
+                    },
+                    "providerName": {
+                      "Fn::GetAtt": [
+                        "UspUserPool70906429",
+                        "ProviderName"
+                      ]
+                    }
+                  }
+                ],
+                "identityPoolName": "usp-identity-pool"
+              }
+            },
+            "constructInfo": {
+              "fqn": "aws-cdk-lib.aws_cognito.CfnIdentityPool",
+              "version": "2.133.0"
+            }
+          },
+          "CognitoAuthenticatedRole": {
+            "id": "CognitoAuthenticatedRole",
+            "path": "UspCognitoStack-dev/CognitoAuthenticatedRole",
+            "children": {
+              "ImportCognitoAuthenticatedRole": {
+                "id": "ImportCognitoAuthenticatedRole",
+                "path": "UspCognitoStack-dev/CognitoAuthenticatedRole/ImportCognitoAuthenticatedRole",
+                "constructInfo": {
+                  "fqn": "aws-cdk-lib.Resource",
+                  "version": "2.133.0"
+                }
+              },
+              "Resource": {
+                "id": "Resource",
+                "path": "UspCognitoStack-dev/CognitoAuthenticatedRole/Resource",
+                "attributes": {
+                  "aws:cdk:cloudformation:type": "AWS::IAM::Role",
+                  "aws:cdk:cloudformation:props": {
+                    "assumeRolePolicyDocument": {
+                      "Statement": [
+                        {
+                          "Action": "sts:AssumeRole",
+                          "Condition": {
+                            "StringEquals": {
+                              "cognito-identity.amazonaws.com:aud": {
+                                "Ref": "UspIdentityPool"
+                              }
+                            },
+                            "ForAnyValue:StringLike": {
+                              "cognito-identity.amazonaws.com:amr": "authenticated"
+                            }
+                          },
+                          "Effect": "Allow",
+                          "Principal": {
+                            "Federated": "cognito-identity.amazonaws.com"
+                          }
+                        }
+                      ],
+                      "Version": "2012-10-17"
+                    },
+                    "managedPolicyArns": [
+                      {
+                        "Fn::Join": [
+                          "",
+                          [
+                            "arn:",
+                            {
+                              "Ref": "AWS::Partition"
+                            },
+                            ":iam::aws:policy/AmazonCognitoPowerUser"
+                          ]
+                        ]
+                      }
+                    ],
+                    "policies": [
+                      {
+                        "policyName": "UspUserPolicy",
+                        "policyDocument": {
+                          "Statement": [
+                            {
+                              "Action": [
+                                "s3:GetObject",
+                                "s3:PutObject"
+                              ],
+                              "Effect": "Allow",
+                              "Resource": "arn:aws:s3:::usp-dev-storage/*"
+                            }
+                          ],
+                          "Version": "2012-10-17"
+                        }
+                      }
+                    ],
+                    "tags": [
+                      {
+                        "key": "Component",
+                        "value": "Authentication"
+                      },
+                      {
+                        "key": "Environment",
+                        "value": "dev"
+                      },
+                      {
+                        "key": "Project",
+                        "value": "UniversalStampsProtocol"
+                      }
+                    ]
+                  }
+                },
+                "constructInfo": {
+                  "fqn": "aws-cdk-lib.aws_iam.CfnRole",
+                  "version": "2.133.0"
+                }
+              }
+            },
+            "constructInfo": {
+              "fqn": "aws-cdk-lib.aws_iam.Role",
+              "version": "2.133.0"
+            }
+          },
+          "IdentityPoolRoleAttachment": {
+            "id": "IdentityPoolRoleAttachment",
+            "path": "UspCognitoStack-dev/IdentityPoolRoleAttachment",
+            "attributes": {
+              "aws:cdk:cloudformation:type": "AWS::Cognito::IdentityPoolRoleAttachment",
+              "aws:cdk:cloudformation:props": {
+                "identityPoolId": {
+                  "Ref": "UspIdentityPool"
+                },
+                "roles": {
+                  "authenticated": {
+                    "Fn::GetAtt": [
+                      "CognitoAuthenticatedRole5CA1BC89",
+                      "Arn"
+                    ]
+                  }
+                }
+              }
+            },
+            "constructInfo": {
+              "fqn": "aws-cdk-lib.aws_cognito.CfnIdentityPoolRoleAttachment",
+              "version": "2.133.0"
+            }
+          },
+          "UserPoolId": {
+            "id": "UserPoolId",
+            "path": "UspCognitoStack-dev/UserPoolId",
+            "constructInfo": {
+              "fqn": "aws-cdk-lib.CfnOutput",
+              "version": "2.133.0"
+            }
+          },
+          "UserPoolClientId": {
+            "id": "UserPoolClientId",
+            "path": "UspCognitoStack-dev/UserPoolClientId",
+            "constructInfo": {
+              "fqn": "aws-cdk-lib.CfnOutput",
+              "version": "2.133.0"
+            }
+          },
+          "UserPoolDomain": {
+            "id": "UserPoolDomain",
+            "path": "UspCognitoStack-dev/UserPoolDomain",
+            "constructInfo": {
+              "fqn": "aws-cdk-lib.CfnOutput",
+              "version": "2.133.0"
+            }
+          },
+          "IdentityPoolId": {
+            "id": "IdentityPoolId",
+            "path": "UspCognitoStack-dev/IdentityPoolId",
+            "constructInfo": {
+              "fqn": "aws-cdk-lib.CfnOutput",
+              "version": "2.133.0"
+            }
+          },
+          "CDKMetadata": {
+            "id": "CDKMetadata",
+            "path": "UspCognitoStack-dev/CDKMetadata",
+            "children": {
+              "Default": {
+                "id": "Default",
+                "path": "UspCognitoStack-dev/CDKMetadata/Default",
+                "constructInfo": {
+                  "fqn": "aws-cdk-lib.CfnResource",
+                  "version": "2.133.0"
+                }
+              }
+            },
+            "constructInfo": {
+              "fqn": "constructs.Construct",
+              "version": "10.4.2"
+            }
+          },
+          "BootstrapVersion": {
+            "id": "BootstrapVersion",
+            "path": "UspCognitoStack-dev/BootstrapVersion",
+            "constructInfo": {
+              "fqn": "aws-cdk-lib.CfnParameter",
+              "version": "2.133.0"
+            }
+          },
+          "CheckBootstrapVersion": {
+            "id": "CheckBootstrapVersion",
+            "path": "UspCognitoStack-dev/CheckBootstrapVersion",
+            "constructInfo": {
+              "fqn": "aws-cdk-lib.CfnRule",
+              "version": "2.133.0"
+            }
+          }
+        },
+        "constructInfo": {
+          "fqn": "aws-cdk-lib.Stack",
+          "version": "2.133.0"
+        }
+      },
+      "Tree": {
+        "id": "Tree",
+        "path": "Tree",
+        "constructInfo": {
+          "fqn": "constructs.Construct",
+          "version": "10.4.2"
+        }
+      }
+    },
+    "constructInfo": {
+      "fqn": "aws-cdk-lib.App",
+      "version": "2.133.0"
+    }
+  }
+}

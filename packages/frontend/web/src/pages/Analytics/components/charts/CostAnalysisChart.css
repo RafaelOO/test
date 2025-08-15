@@ -1,0 +1,339 @@
+.cost-analysis-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chart-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding: 16px;
+  background: var(--card-secondary, #f8f9fa);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.average-costs h4,
+.savings-summary h4 {
+  margin: 0 0 12px 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-color, #333333);
+}
+
+.cost-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cost-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid var(--border-color, #e5e7eb);
+}
+
+.cost-item.instant {
+  border-left: 4px solid var(--error-color, #ef4444);
+}
+
+.cost-item.efficient {
+  border-left: 4px solid var(--success-color, #22c55e);
+}
+
+.cost-item.balanced {
+  border-left: 4px solid var(--warning-color, #f59e0b);
+}
+
+.cost-label {
+  font-weight: 500;
+  color: var(--text-color, #333333);
+  font-size: 0.9rem;
+}
+
+.cost-value {
+  font-weight: 600;
+  color: var(--text-color, #333333);
+  font-size: 0.85rem;
+  font-family: 'Monaco', 'Menlo', monospace;
+}
+
+.cost-usd {
+  font-size: 0.75rem;
+  color: var(--text-secondary, #666666);
+}
+
+.savings-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.savings-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid var(--border-color, #e5e7eb);
+}
+
+.savings-comparison {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #666666);
+}
+
+.savings-percent {
+  font-weight: 600;
+  color: var(--success-color, #22c55e);
+  font-size: 0.9rem;
+}
+
+.cost-analysis-tooltip {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  min-width: 250px;
+}
+
+.tooltip-header {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-color, #333333);
+  margin-bottom: 8px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 4px;
+}
+
+.tooltip-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tooltip-item {
+  display: grid;
+  grid-template-columns: 12px 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.tooltip-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tooltip-label {
+  color: var(--text-secondary, #666666);
+}
+
+.tooltip-value {
+  font-weight: 600;
+  color: var(--text-color, #333333);
+  font-family: 'Monaco', 'Menlo', monospace;
+  font-size: 0.8rem;
+}
+
+.tooltip-usd {
+  font-size: 0.75rem;
+  color: var(--text-secondary, #666666);
+}
+
+.tooltip-savings {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.savings-info {
+  font-size: 0.85rem;
+  color: var(--success-color, #22c55e);
+}
+
+.cost-analysis-legend {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 16px 0 8px 0;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+  user-select: none;
+}
+
+.legend-item:hover {
+  opacity: 0.8;
+}
+
+.legend-item.hidden {
+  opacity: 0.4;
+}
+
+.legend-item.hidden .legend-color {
+  background-color: var(--text-secondary, #666666) !important;
+}
+
+.legend-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.legend-text {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-color, #333333);
+}
+
+.cost-insights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.insight-card {
+  padding: 16px;
+  background: var(--card-tertiary, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.insight-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-color, #333333);
+  margin-bottom: 8px;
+}
+
+.insight-content {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #666666);
+  line-height: 1.5;
+}
+
+.insight-content strong {
+  color: var(--text-color, #333333);
+  font-weight: 600;
+}
+
+/* Dark Mode Support */
+[data-theme="dark"] .cost-analysis-tooltip {
+  background: #374151;
+  border-color: #4b5563;
+}
+
+[data-theme="dark"] .tooltip-header {
+  border-bottom-color: #4b5563;
+}
+
+[data-theme="dark"] .tooltip-savings {
+  border-top-color: #4b5563;
+}
+
+[data-theme="dark"] .chart-summary,
+[data-theme="dark"] .cost-item,
+[data-theme="dark"] .savings-item,
+[data-theme="dark"] .insight-card {
+  background: var(--card-secondary, #374151);
+  border-color: var(--border-color, #4b5563);
+}
+
+[data-theme="dark"] .cost-item {
+  background: var(--background-color, #1f2937);
+}
+
+[data-theme="dark"] .savings-item {
+  background: var(--background-color, #1f2937);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .chart-summary {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  
+  .cost-insights {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .cost-analysis-legend {
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  
+  .tooltip-item {
+    grid-template-columns: 12px 1fr auto;
+    gap: 6px;
+  }
+  
+  .tooltip-usd {
+    grid-column: 2 / -1;
+    margin-top: 2px;
+    font-size: 0.7rem;
+  }
+  
+  .cost-insights {
+    margin-top: 12px;
+  }
+  
+  .insight-card {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .chart-summary {
+    padding: 12px;
+  }
+  
+  .cost-breakdown {
+    gap: 6px;
+  }
+  
+  .cost-item,
+  .savings-item {
+    padding: 6px 8px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  
+  .cost-analysis-legend {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .cost-analysis-tooltip {
+    min-width: 200px;
+  }
+  
+  .insight-title {
+    font-size: 0.85rem;
+  }
+  
+  .insight-content {
+    font-size: 0.8rem;
+  }
+}

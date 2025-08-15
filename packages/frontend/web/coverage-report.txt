@@ -1,0 +1,12 @@
+
+> web@0.1.0 test:coverage
+> react-scripts test --coverage --watchAll=false 2
+
+No tests found, exiting with code 1
+Run with `--passWithNoTests` to exit with code 0
+In /home/rafael/Documents/PoC/michael-1/Solution-3/packages/frontend/web
+  16 files checked.
+  testMatch: /home/rafael/Documents/PoC/michael-1/Solution-3/packages/frontend/web/src/**/__tests__/**/*.{js,jsx,ts,tsx}, /home/rafael/Documents/PoC/michael-1/Solution-3/packages/frontend/web/src/**/*.{spec,test}.{js,jsx,ts,tsx} - 3 matches
+  testPathIgnorePatterns: /node_modules/ - 16 matches
+  testRegex:  - 0 matches
+Pattern: 2 - 0 matches

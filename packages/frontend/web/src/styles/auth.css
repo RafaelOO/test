@@ -1,0 +1,237 @@
+/* Global authentication styles */
+
+/* Import component styles */
+@import '../components/auth/LoadingSpinner.css';
+@import '../components/auth/ErrorMessage.css';
+@import '../components/auth/SuccessMessage.css';
+@import '../components/auth/PasswordStrengthIndicator.css';
+@import '../components/auth/SocialLoginButtons.css';
+@import '../components/auth/WalletLoginButtons.css';
+
+/* Import page styles */
+@import '../pages/Login.css';
+@import '../pages/Register.css';
+@import '../pages/PasswordReset.css';
+@import '../components/UserProfile.css';
+
+/* Global auth layout utilities */
+.auth-layout {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.auth-container {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+/* Global form styles for consistency */
+.auth-form {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  padding: 2rem;
+}
+
+.auth-form-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.auth-form-header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 0.5rem 0;
+}
+
+.auth-form-header p {
+  color: #718096;
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+/* Global button styles */
+.auth-button {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  text-decoration: none;
+  border: none;
+}
+
+.auth-button--primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.auth-button--secondary {
+  background: white;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.auth-button--danger {
+  background-color: #ef4444;
+  color: white;
+}
+
+.auth-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.auth-button--primary:hover:not(:disabled) {
+  box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+}
+
+.auth-button--secondary:hover:not(:disabled) {
+  border-color: #adb5bd;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.auth-button--danger:hover:not(:disabled) {
+  background-color: #dc2626;
+}
+
+.auth-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.auth-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Global form field styles */
+.auth-form-group {
+  margin-bottom: 1.5rem;
+}
+
+.auth-form-label {
+  display: block;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.auth-form-input {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background-color: white;
+}
+
+.auth-form-input:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.auth-form-input--error {
+  border-color: #ef4444;
+}
+
+.auth-form-input--error:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.auth-form-input:disabled {
+  background-color: #f9fafb;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.auth-form-error {
+  display: block;
+  color: #ef4444;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+}
+
+/* Auth navigation utilities */
+.auth-nav-link {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.auth-nav-link:hover {
+  text-decoration: underline;
+}
+
+/* Responsive utilities */
+@media (max-width: 480px) {
+  .auth-container {
+    padding: 1rem;
+  }
+  
+  .auth-form {
+    padding: 1.5rem;
+  }
+  
+  .auth-form-header h1 {
+    font-size: 1.75rem;
+  }
+}
+
+/* Accessibility improvements */
+@media (prefers-contrast: high) {
+  .auth-form-input {
+    border-width: 2px;
+  }
+  
+  .auth-button--primary {
+    background: #000;
+    border: 2px solid #fff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-form-input,
+  .auth-button {
+    transition: none;
+  }
+  
+  .auth-button:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Focus management for keyboard users */
+.auth-form *:focus {
+  outline: 2px solid #667eea;
+  outline-offset: 2px;
+}
+
+/* Skip to main content link */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 6px;
+  background: #000;
+  color: #fff;
+  padding: 8px;
+  text-decoration: none;
+  z-index: 1000;
+}
+
+.skip-link:focus {
+  top: 6px;
+}

@@ -1,0 +1,356 @@
+.success-rate-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chart-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px;
+  background: var(--card-secondary, #f8f9fa);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.summary-stats {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.overall-rate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.overall-rate .label {
+  font-size: 0.8rem;
+  color: var(--text-secondary, #666666);
+  margin-bottom: 2px;
+}
+
+.overall-rate .value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--success-color, #22c55e);
+}
+
+.breakdown {
+  display: flex;
+  gap: 16px;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.stat-item.success {
+  color: var(--success-color, #22c55e);
+}
+
+.stat-item.failed {
+  color: var(--error-color, #ef4444);
+}
+
+.stat-item.pending {
+  color: var(--warning-color, #f59e0b);
+}
+
+.stat-item .count {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.stat-item .label {
+  font-size: 0.75rem;
+  margin-top: 2px;
+  opacity: 0.8;
+}
+
+.view-controls {
+  display: flex;
+  gap: 4px;
+  background: white;
+  border-radius: 6px;
+  padding: 4px;
+  border: 1px solid var(--border-color, #e5e7eb);
+}
+
+.view-controls button {
+  padding: 6px 12px;
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--text-secondary, #666666);
+}
+
+.view-controls button:hover {
+  background: var(--hover-background, #f3f4f6);
+}
+
+.view-controls button.active {
+  background: var(--primary-color, #2563eb);
+  color: white;
+}
+
+.success-rate-tooltip {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  min-width: 220px;
+}
+
+.tooltip-header {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-color, #333333);
+  margin-bottom: 8px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 4px;
+}
+
+.tooltip-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tooltip-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.tooltip-item .tooltip-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tooltip-item.success .tooltip-indicator {
+  background-color: var(--success-color, #22c55e);
+}
+
+.tooltip-item.failed .tooltip-indicator {
+  background-color: var(--error-color, #ef4444);
+}
+
+.tooltip-item.pending .tooltip-indicator {
+  background-color: var(--warning-color, #f59e0b);
+}
+
+.tooltip-label {
+  color: var(--text-secondary, #666666);
+  min-width: 50px;
+}
+
+.tooltip-value {
+  font-weight: 600;
+  color: var(--text-color, #333333);
+}
+
+.tooltip-total {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 0.85rem;
+  color: var(--text-color, #333333);
+}
+
+.success-rate-legend {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 16px 0 8px 0;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+  user-select: none;
+}
+
+.legend-item:hover {
+  opacity: 0.8;
+}
+
+.legend-item.hidden {
+  opacity: 0.4;
+}
+
+.legend-item.hidden .legend-color {
+  background-color: var(--text-secondary, #666666) !important;
+}
+
+.legend-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.legend-text {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-color, #333333);
+}
+
+.mode-comparison {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.mode-stats {
+  padding: 12px;
+  background: var(--card-tertiary, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 8px;
+}
+
+.mode-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.mode-name {
+  font-weight: 600;
+  color: var(--text-color, #333333);
+  font-size: 0.9rem;
+}
+
+.mode-rate {
+  font-weight: 700;
+  color: var(--success-color, #22c55e);
+  font-size: 1rem;
+}
+
+.mode-progress {
+  display: flex;
+  height: 6px;
+  background: var(--background-color, #f3f4f6);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  transition: width 0.3s ease;
+}
+
+.progress-bar.success {
+  background-color: var(--success-color, #22c55e);
+}
+
+.progress-bar.failed {
+  background-color: var(--error-color, #ef4444);
+}
+
+.progress-bar.pending {
+  background-color: var(--warning-color, #f59e0b);
+}
+
+/* Dark Mode Support */
+[data-theme="dark"] .success-rate-tooltip {
+  background: #374151;
+  border-color: #4b5563;
+}
+
+[data-theme="dark"] .tooltip-header {
+  border-bottom-color: #4b5563;
+}
+
+[data-theme="dark"] .tooltip-total {
+  border-top-color: #4b5563;
+}
+
+[data-theme="dark"] .chart-summary,
+[data-theme="dark"] .mode-stats {
+  background: var(--card-secondary, #374151);
+}
+
+[data-theme="dark"] .view-controls {
+  background: var(--background-color, #1f2937);
+  border-color: var(--border-color, #4b5563);
+}
+
+[data-theme="dark"] .view-controls button:hover {
+  background: var(--hover-background, #374151);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .chart-summary {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+  
+  .summary-stats {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+  
+  .breakdown {
+    justify-content: space-around;
+  }
+  
+  .success-rate-legend {
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  
+  .view-controls {
+    align-self: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .chart-summary {
+    padding: 12px;
+  }
+  
+  .overall-rate .value {
+    font-size: 1.5rem;
+  }
+  
+  .breakdown {
+    gap: 12px;
+  }
+  
+  .stat-item .count {
+    font-size: 0.9rem;
+  }
+  
+  .success-rate-legend {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .success-rate-tooltip {
+    min-width: 180px;
+  }
+  
+  .mode-stats {
+    padding: 10px;
+  }
+}

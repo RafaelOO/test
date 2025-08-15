@@ -1,0 +1,99 @@
+# Bitcoin Core Regtest Node - Security Hardened
+FROM debian:12-slim AS builder
+
+# Install dependencies with security updates
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    gpg \
+    gosu \
+    && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /tmp/* /var/tmp/*
+
+# Bitcoin Core version
+ENV BITCOIN_VERSION=25.0
+ENV BITCOIN_DATA=/home/bitcoin/.bitcoin
+
+# Create bitcoin user early
+RUN groupadd -r bitcoin && useradd -r -g bitcoin -m -s /bin/false bitcoin
+
+# Download and verify Bitcoin Core with proper signature verification
+RUN cd /tmp && \
+    curl -SLO "https://bitcoin.org/bin/bitcoin-core-${BITCOIN_VERSION}/bitcoin-${BITCOIN_VERSION}-x86_64-linux-gnu.tar.gz" && \
+    curl -SLO "https://bitcoin.org/bin/bitcoin-core-${BITCOIN_VERSION}/SHA256SUMS" && \
+    curl -SLO "https://bitcoin.org/bin/bitcoin-core-${BITCOIN_VERSION}/SHA256SUMS.asc" && \
+    # Import known Bitcoin Core release signing keys
+    gpg --batch --keyserver hkps://keys.openpgp.org --recv-keys \
+        01EA5486DE18A882D4C2684590C8019E36C2E964 \
+        0CCBAAFD76A2ECE2CCD3141DE2FFD5B1D88CA97D \
+        152812300785C96444D3334D17565732E08E5E41 \
+        0AD83877C1F0CD1EE9BD660AD7CC770B81FD22A8 && \
+    gpg --verify SHA256SUMS.asc SHA256SUMS && \
+    grep "bitcoin-${BITCOIN_VERSION}-x86_64-linux-gnu.tar.gz" SHA256SUMS | sha256sum -c - && \
+    tar -xzf "bitcoin-${BITCOIN_VERSION}-x86_64-linux-gnu.tar.gz" -C /usr/local --strip-components=1 && \
+    # Clean up
+    rm -rf /tmp/* && \
+    # Remove unnecessary binaries to reduce attack surface
+    rm -f /usr/local/bin/bitcoin-qt /usr/local/bin/test_bitcoin
+
+# Multi-stage build for smaller, more secure image
+FROM debian:12-slim
+
+# Install only runtime dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    gosu \
+    && apt-get upgrade -y \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /tmp/* /var/tmp/*
+
+# Copy bitcoin binaries from builder
+COPY --from=builder /usr/local/bin/bitcoin* /usr/local/bin/
+COPY --from=builder /usr/local/lib/ /usr/local/lib/
+COPY --from=builder /usr/local/include/ /usr/local/include/
+COPY --from=builder /usr/local/share/man/ /usr/local/share/man/
+
+# Create bitcoin user and directories
+RUN groupadd -r bitcoin && \
+    useradd -r -g bitcoin -m -s /bin/false bitcoin && \
+    mkdir -p /home/bitcoin/.bitcoin && \
+    chown -R bitcoin:bitcoin /home/bitcoin
+
+# Set Bitcoin data directory
+ENV BITCOIN_DATA=/home/bitcoin/.bitcoin
+
+# Copy configuration files with proper ownership
+COPY --chown=bitcoin:bitcoin bitcoin.conf ${BITCOIN_DATA}/bitcoin.conf
+COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh
+
+# Security: Disable SUID/SGID bits
+RUN find / -perm /6000 -type f -exec chmod a-s {} \; 2>/dev/null || true
+
+# Expose only necessary ports
+EXPOSE 18443 18444
+
+# Create volume with proper permissions
+VOLUME ["${BITCOIN_DATA}"]
+
+# Add security labels
+LABEL security.scan="true" \
+      security.base-image="debian:12-slim" \
+      security.bitcoin-version="${BITCOIN_VERSION}" \
+      maintainer="Universal Stamps Protocol Team"
+
+# Health check with timeout
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=60s \
+    CMD gosu bitcoin bitcoin-cli -regtest -datadir=${BITCOIN_DATA} getblockchaininfo || exit 1
+
+# Security: Set read-only root filesystem (configure writable volumes as needed)
+# Uncomment if your application supports it
+# RUN chmod 755 /home/bitcoin
+
+# Set non-root user
+USER bitcoin
+
+# Set entrypoint and default command
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["bitcoind", "-regtest", "-printtoconsole", "-datadir=/home/bitcoin/.bitcoin"]

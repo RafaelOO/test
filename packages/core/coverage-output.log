@@ -1,0 +1,8 @@
+No tests found, exiting with code 1
+Run with `--passWithNoTests` to exit with code 0
+In /home/rafael/Documents/PoC/michael-1/Solution-3/packages/core
+  12 files checked.
+  testMatch: /home/rafael/Documents/PoC/michael-1/Solution-3/packages/core/src/**/__tests__/**/*.{js,jsx,ts,tsx}, /home/rafael/Documents/PoC/michael-1/Solution-3/packages/core/src/**/*.{spec,test}.{js,jsx,ts,tsx} - 5 matches
+  testPathIgnorePatterns: /node_modules/ - 12 matches
+  testRegex:  - 0 matches
+Pattern: 2 - 0 matches

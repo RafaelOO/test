@@ -1,0 +1,12 @@
+
+> @usp/wallet@1.0.0 test
+> jest 2
+
+No tests found, exiting with code 1
+Run with `--passWithNoTests` to exit with code 0
+In /home/rafael/Documents/PoC/michael-1/Solution-3/packages/wallet
+  15 files checked.
+  testMatch: **/__tests__/**/*.ts, **/?(*.)+(spec|test).ts - 4 matches
+  testPathIgnorePatterns: /node_modules/ - 15 matches
+  testRegex:  - 0 matches
+Pattern: 2 - 0 matches

@@ -1,0 +1,4 @@
+
+> @usp/api@1.0.0 test
+> jest --no-coverage --coverage --coverageReporters=text-summary 2
+

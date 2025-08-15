@@ -1,0 +1,129 @@
+# Universal Stamps Protocol - Production Environment Variables
+# This file contains production-specific configuration values
+# IMPORTANT: DO NOT COMMIT SENSITIVE VALUES - Use environment variables or AWS Secrets Manager
+
+# ========================================
+# Environment Configuration
+# ========================================
+environment  = "production"
+aws_region   = "us-east-1"  # Primary production region
+project_name = "usp"
+
+# ========================================
+# Network Configuration
+# ========================================
+vpc_cidr           = "10.0.0.0/16"
+availability_zones = ["us-east-1a", "us-east-1b", "us-east-1c"]  # 3 AZs for production
+
+# ========================================
+# ECS Configuration - Production Sizing
+# ========================================
+# API Service
+ecs_api_cpu           = 1024  # 1 vCPU
+ecs_api_memory        = 2048  # 2 GB
+ecs_api_desired_count = 3     # Start with 3 instances
+ecs_api_min_capacity  = 2     # Minimum 2 for HA
+ecs_api_max_capacity  = 20    # Scale up to 20 during peak
+
+# Frontend Service
+ecs_frontend_cpu           = 512   # 0.5 vCPU
+ecs_frontend_memory        = 1024  # 1 GB
+ecs_frontend_desired_count = 3     # Start with 3 instances
+ecs_frontend_min_capacity  = 2     # Minimum 2 for HA
+ecs_frontend_max_capacity  = 10    # Scale up to 10 during peak
+
+# ========================================
+# RDS Configuration - Production Database
+# ========================================
+rds_instance_class         = "db.t3.medium"  # Production instance
+rds_allocated_storage      = 100             # 100 GB initial
+rds_max_allocated_storage  = 1000            # Auto-scale up to 1TB
+db_name                    = "usp_production"
+db_username                = "usp_admin"
+# db_password = Set via environment variable: TF_VAR_db_password
+
+# ========================================
+# ElastiCache Configuration - Production Cache
+# ========================================
+use_elasticache_serverless = false  # Use cluster for predictable costs
+redis_node_type           = "cache.r6g.large"  # 12GB RAM, good for production
+redis_num_cache_clusters  = 2                  # Multi-AZ with 2 nodes
+redis_max_storage_gb      = 20                 # If using serverless
+redis_max_ecpu           = 1000                # If using serverless
+# redis_auth_token = Auto-generated or set via TF_VAR_redis_auth_token
+
+# ========================================
+# Load Balancer & SSL Configuration
+# ========================================
+# ssl_certificate_arn = Set via environment variable: TF_VAR_ssl_certificate_arn
+# Must be an ACM certificate in the same region
+
+# ========================================
+# Container Images
+# ========================================
+# These will be set by CI/CD pipeline
+# api_image      = "123456789012.dkr.ecr.us-east-1.amazonaws.com/usp-api"
+# frontend_image = "123456789012.dkr.ecr.us-east-1.amazonaws.com/usp-frontend"
+image_tag = "latest"  # Override with specific version in production
+
+# ========================================
+# Bitcoin Configuration
+# ========================================
+bitcoin_network      = "mainnet"  # Production uses mainnet
+bitcoin_rpc_host     = ""         # Set via environment variable
+bitcoin_rpc_port     = "8332"     # Mainnet RPC port
+bitcoin_rpc_user     = "usp_bitcoin"
+# bitcoin_rpc_password = Set via environment variable: TF_VAR_bitcoin_rpc_password
+
+# ========================================
+# API Configuration
+# ========================================
+api_cors_origin = "https://app.universalstamps.com,https://universalstamps.com"
+# jwt_secret = Set via environment variable: TF_VAR_jwt_secret
+
+# ========================================
+# Monitoring Configuration
+# ========================================
+enable_monitoring = true
+alarm_email      = "ops@universalstamps.com"  # Change to your ops email
+
+# ========================================
+# Feature Flags
+# ========================================
+mock_bitcoin_calls = false  # Use real Bitcoin network
+enable_debug       = false  # Disable debug in production
+
+# ========================================
+# OAuth Configuration (Cognito)
+# ========================================
+# cognito_user_pool_id   = "us-east-1_XXXXXXXXX"  # Set after creating user pool
+# cognito_web_client_id  = "XXXXXXXXXXXXXXXXXXXXXXXXX"  # Set after creating client
+# cognito_domain_prefix  = "usp-auth"  # Customize as needed
+
+# Google OAuth
+# google_oauth_client_id     = Set via environment variable: TF_VAR_google_oauth_client_id
+# google_oauth_client_secret = Set via environment variable: TF_VAR_google_oauth_client_secret
+
+# GitHub OAuth
+# github_oauth_client_id     = Set via environment variable: TF_VAR_github_oauth_client_id
+# github_oauth_client_secret = Set via environment variable: TF_VAR_github_oauth_client_secret
+
+# ========================================
+# Backup Configuration
+# ========================================
+backup_retention_days = 30  # Keep backups for 30 days
+enable_point_in_time_recovery = true
+
+# ========================================
+# Security Configuration
+# ========================================
+enable_waf = true  # Enable Web Application Firewall
+enable_guardduty = true  # Enable threat detection
+enable_security_hub = true  # Enable security compliance monitoring
+
+# ========================================
+# Cost Optimization
+# ========================================
+enable_cost_allocation_tags = true
+cost_center = "engineering"
+owner_email = "engineering@universalstamps.com"

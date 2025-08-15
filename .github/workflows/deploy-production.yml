@@ -1,0 +1,305 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'packages/**'
+      - 'infrastructure/**'
+      - '.github/workflows/deploy-production.yml'
+  workflow_dispatch:
+    inputs:
+      deploy_infrastructure:
+        description: 'Deploy infrastructure changes'
+        required: false
+        default: 'false'
+      deploy_api:
+        description: 'Deploy API service'
+        required: false
+        default: 'true'
+      deploy_frontend:
+        description: 'Deploy frontend service'
+        required: false
+        default: 'true'
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com
+  ENVIRONMENT: production
+
+jobs:
+  # Infrastructure Deployment
+  terraform:
+    name: Deploy Infrastructure
+    runs-on: ubuntu-latest
+    if: github.event.inputs.deploy_infrastructure == 'true' || contains(github.event.head_commit.message, '[infra]')
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v2
+        with:
+          terraform_version: 1.5.0
+      
+      - name: Terraform Init
+        working-directory: ./infrastructure/terraform
+        run: |
+          terraform init \
+            -backend-config="bucket=${{ secrets.TERRAFORM_STATE_BUCKET }}" \
+            -backend-config="key=production/terraform.tfstate" \
+            -backend-config="region=${{ env.AWS_REGION }}"
+      
+      - name: Terraform Plan
+        working-directory: ./infrastructure/terraform
+        run: |
+          terraform plan \
+            -var-file="terraform.tfvars.production" \
+            -var="db_password=${{ secrets.DB_PASSWORD }}" \
+            -var="jwt_secret=${{ secrets.JWT_SECRET }}" \
+            -var="redis_auth_token=${{ secrets.REDIS_AUTH_TOKEN }}" \
+            -var="google_oauth_client_id=${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}" \
+            -var="google_oauth_client_secret=${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}" \
+            -var="github_oauth_client_id=${{ secrets.GITHUB_OAUTH_CLIENT_ID }}" \
+            -var="github_oauth_client_secret=${{ secrets.GITHUB_OAUTH_CLIENT_SECRET }}" \
+            -var="ssl_certificate_arn=${{ secrets.SSL_CERTIFICATE_ARN }}" \
+            -out=production.tfplan
+      
+      - name: Terraform Apply
+        working-directory: ./infrastructure/terraform
+        if: github.ref == 'refs/heads/main'
+        run: terraform apply -auto-approve production.tfplan
+      
+      - name: Save Terraform Outputs
+        working-directory: ./infrastructure/terraform
+        run: |
+          terraform output -json > ../../terraform-outputs.json
+          echo "::set-output name=alb_dns::$(terraform output -raw alb_dns_name)"
+          echo "::set-output name=cloudfront_domain::$(terraform output -raw cloudfront_domain_name)"
+
+  # Build and Push API Docker Image
+  build-api:
+    name: Build API Image
+    runs-on: ubuntu-latest
+    if: github.event.inputs.deploy_api != 'false'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v1
+      
+      - name: Build API Docker image
+        working-directory: ./packages/api
+        run: |
+          docker build -t usp-api:${{ github.sha }} .
+          docker tag usp-api:${{ github.sha }} ${{ env.ECR_REGISTRY }}/usp-api:${{ github.sha }}
+          docker tag usp-api:${{ github.sha }} ${{ env.ECR_REGISTRY }}/usp-api:latest
+      
+      - name: Push API image to ECR
+        run: |
+          docker push ${{ env.ECR_REGISTRY }}/usp-api:${{ github.sha }}
+          docker push ${{ env.ECR_REGISTRY }}/usp-api:latest
+      
+      - name: Update ECS service
+        run: |
+          aws ecs update-service \
+            --cluster usp-production-cluster \
+            --service usp-production-api \
+            --force-new-deployment \
+            --region ${{ env.AWS_REGION }}
+
+  # Build and Push Frontend Docker Image
+  build-frontend:
+    name: Build Frontend Image
+    runs-on: ubuntu-latest
+    if: github.event.inputs.deploy_frontend != 'false'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v1
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+      
+      - name: Install dependencies
+        working-directory: ./packages/frontend
+        run: npm ci
+      
+      - name: Build frontend
+        working-directory: ./packages/frontend
+        env:
+          REACT_APP_API_URL: https://api.universalstamps.com
+          REACT_APP_COGNITO_REGION: ${{ env.AWS_REGION }}
+          REACT_APP_COGNITO_USER_POOL_ID: ${{ secrets.COGNITO_USER_POOL_ID }}
+          REACT_APP_COGNITO_CLIENT_ID: ${{ secrets.COGNITO_CLIENT_ID }}
+          REACT_APP_COGNITO_DOMAIN: ${{ secrets.COGNITO_DOMAIN }}
+        run: npm run build
+      
+      - name: Build Frontend Docker image
+        working-directory: ./packages/frontend
+        run: |
+          docker build -t usp-frontend:${{ github.sha }} .
+          docker tag usp-frontend:${{ github.sha }} ${{ env.ECR_REGISTRY }}/usp-frontend:${{ github.sha }}
+          docker tag usp-frontend:${{ github.sha }} ${{ env.ECR_REGISTRY }}/usp-frontend:latest
+      
+      - name: Push Frontend image to ECR
+        run: |
+          docker push ${{ env.ECR_REGISTRY }}/usp-frontend:${{ github.sha }}
+          docker push ${{ env.ECR_REGISTRY }}/usp-frontend:latest
+      
+      - name: Update ECS service
+        run: |
+          aws ecs update-service \
+            --cluster usp-production-cluster \
+            --service usp-production-frontend \
+            --force-new-deployment \
+            --region ${{ env.AWS_REGION }}
+
+  # Run Database Migrations
+  migrate-database:
+    name: Run Database Migrations
+    runs-on: ubuntu-latest
+    needs: [terraform, build-api]
+    if: github.event.inputs.deploy_api != 'false'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+      
+      - name: Run database migrations
+        run: |
+          # Get the latest task ARN
+          TASK_ARN=$(aws ecs list-tasks \
+            --cluster usp-production-cluster \
+            --service-name usp-production-api \
+            --query 'taskArns[0]' \
+            --output text)
+          
+          # Execute migration command
+          aws ecs execute-command \
+            --cluster usp-production-cluster \
+            --task $TASK_ARN \
+            --container api \
+            --interactive \
+            --command "npm run migrate:production"
+
+  # Health Check and Smoke Tests
+  health-check:
+    name: Health Check
+    runs-on: ubuntu-latest
+    needs: [build-api, build-frontend, migrate-database]
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      - name: Wait for deployment
+        run: sleep 60
+      
+      - name: API Health Check
+        run: |
+          response=$(curl -s -o /dev/null -w "%{http_code}" https://api.universalstamps.com/health)
+          if [ $response -eq 200 ]; then
+            echo "API is healthy"
+          else
+            echo "API health check failed with status $response"
+            exit 1
+          fi
+      
+      - name: Frontend Health Check
+        run: |
+          response=$(curl -s -o /dev/null -w "%{http_code}" https://app.universalstamps.com)
+          if [ $response -eq 200 ]; then
+            echo "Frontend is accessible"
+          else
+            echo "Frontend health check failed with status $response"
+            exit 1
+          fi
+      
+      - name: Run Smoke Tests
+        run: |
+          npm install -g newman
+          newman run tests/postman/production-smoke-tests.json \
+            --environment tests/postman/production-environment.json \
+            --reporters cli,json \
+            --reporter-json-export smoke-test-results.json
+      
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: smoke-test-results
+          path: smoke-test-results.json
+
+  # Notify deployment status
+  notify:
+    name: Notify Deployment Status
+    runs-on: ubuntu-latest
+    needs: [health-check]
+    if: always()
+    
+    steps:
+      - name: Send Slack notification
+        uses: 8398a7/action-slack@v3
+        with:
+          status: ${{ job.status }}
+          text: |
+            Production Deployment ${{ job.status }}
+            Commit: ${{ github.sha }}
+            Author: ${{ github.actor }}
+            Message: ${{ github.event.head_commit.message }}
+          webhook_url: ${{ secrets.SLACK_WEBHOOK }}
+      
+      - name: Create deployment record
+        if: success()
+        run: |
+          curl -X POST https://api.universalstamps.com/deployments \
+            -H "Authorization: Bearer ${{ secrets.DEPLOYMENT_API_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d '{
+              "environment": "production",
+              "version": "${{ github.sha }}",
+              "timestamp": "'$(date -u +"%Y-%m-%dT%H:%M:%SZ")'",
+              "deployed_by": "${{ github.actor }}",
+              "status": "success"
+            }'

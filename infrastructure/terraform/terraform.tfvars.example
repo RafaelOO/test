@@ -1,0 +1,22 @@
+# OAuth Terraform Variables Example
+# Copy this file to terraform.tfvars and fill in your actual values
+
+# Google OAuth Configuration
+# Get these from Google Cloud Console -> APIs & Services -> Credentials
+google_client_id     = "your-google-client-id.apps.googleusercontent.com"
+google_client_secret = "your-google-client-secret"
+
+# GitHub OAuth Configuration  
+# Get these from GitHub -> Settings -> Developer settings -> OAuth Apps
+github_client_id     = "your-github-client-id"
+github_client_secret = "your-github-client-secret"
+
+# Application Configuration
+app_base_url = "https://universalstamps.io"  # Change to your domain
+environment  = "development"                  # or "staging", "production"
+
+# Optional: Override default Cognito configuration if different
+# cognito_user_pool_id    = "eu-central-1_zUjp6Zj4a"
+# cognito_web_client_id   = "1kgs8pnsv45eqqan1907bqp3vp"
+# cognito_api_client_id   = "66c1e515cc8e7n1m3nk9nm7f60"
+# cognito_domain          = "usp-development-auth-dd1c4a02"

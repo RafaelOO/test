@@ -1,0 +1,12 @@
+
+> usp-cognito-infrastructure@1.0.0 test
+> jest --config=jest.config.js 2
+
+No tests found, exiting with code 1
+Run with `--passWithNoTests` to exit with code 0
+In /home/rafael/Documents/PoC/michael-1/Solution-3/packages/api/infrastructure/cognito
+  19 files checked.
+  testMatch: **/__tests__/**/*.test.ts, **/?(*.)+(spec|test).ts - 1 match
+  testPathIgnorePatterns: /node_modules/ - 19 matches
+  testRegex:  - 0 matches
+Pattern: 2 - 0 matches

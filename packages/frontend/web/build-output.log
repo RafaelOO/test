@@ -1,0 +1,18 @@
+
+> web@0.1.0 build
+> react-scripts build 2
+
+Creating an optimized production build...
+Failed to compile.
+
+TS2322: Type '{ onWalletConnected: (wallet: ConnectedWallet) => void; onWalletDisconnected: () => void; connectedWallet: ConnectedWallet | null; }' is not assignable to type 'IntrinsicAttributes & WalletConnectProps'.
+  Property 'connectedWallet' does not exist on type 'IntrinsicAttributes & WalletConnectProps'.
+    320 |                   onWalletConnected={handleWalletConnected}
+    321 |                   onWalletDisconnected={handleWalletDisconnected}
+  > 322 |                   connectedWallet={state.connectedWallet}
+        |                   ^^^^^^^^^^^^^^^
+    323 |                 />
+    324 |               </div>
+    325 |             )}
+
+

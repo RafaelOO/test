@@ -1,0 +1,8 @@
+No tests found, exiting with code 1
+Run with `--passWithNoTests` to exit with code 0
+In /home/rafael/Documents/PoC/michael-1/Solution-3/packages/api
+  72 files checked.
+  testMatch: **/__tests__/**/*.test.ts - 12 matches
+  testPathIgnorePatterns: /node_modules/ - 72 matches
+  testRegex:  - 0 matches
+Pattern: 2 - 0 matches

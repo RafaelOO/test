@@ -1,0 +1,57 @@
+{
+  "name": "usp-cognito-infrastructure",
+  "version": "1.0.0",
+  "description": "AWS Cognito infrastructure for Universal Stamps Protocol",
+  "main": "app.js",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "test": "jest --config=jest.config.js",
+    "test:watch": "jest --config=jest.config.js --watch",
+    "test:coverage": "jest --config=jest.config.js --coverage",
+    "cdk": "cdk",
+    "deploy:dev": "DEPLOY_ENV=dev cdk deploy --require-approval never",
+    "deploy:staging": "DEPLOY_ENV=staging cdk deploy --require-approval never",
+    "deploy:prod": "DEPLOY_ENV=prod cdk deploy",
+    "destroy:dev": "DEPLOY_ENV=dev cdk destroy",
+    "destroy:staging": "DEPLOY_ENV=staging cdk destroy",
+    "destroy:prod": "DEPLOY_ENV=prod cdk destroy",
+    "diff:dev": "DEPLOY_ENV=dev cdk diff",
+    "diff:staging": "DEPLOY_ENV=staging cdk diff",
+    "diff:prod": "DEPLOY_ENV=prod cdk diff",
+    "synth": "cdk synth",
+    "bootstrap": "cdk bootstrap",
+    "validate": "cdk synth --quiet && echo 'CDK templates are valid'",
+    "lint": "eslint . --ext .ts",
+    "lint:fix": "eslint . --ext .ts --fix"
+  },
+  "keywords": [
+    "aws",
+    "cdk",
+    "cognito",
+    "authentication",
+    "usp",
+    "universal-stamps-protocol"
+  ],
+  "author": "USP Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/jest": "^29.5.12",
+    "@types/node": "20.11.24",
+    "@typescript-eslint/eslint-plugin": "^7.1.0",
+    "@typescript-eslint/parser": "^7.1.0",
+    "eslint": "^8.57.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.2",
+    "ts-node": "^10.9.2",
+    "typescript": "~5.3.3"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.187.0",
+    "constructs": "^10.3.0",
+    "source-map-support": "^0.5.21"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

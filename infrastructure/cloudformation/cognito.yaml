@@ -1,0 +1,500 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'AWS Cognito User Pool Configuration for Universal Stamps Protocol - USP-101'
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: usp
+    Description: Project name for resource naming
+
+  Environment:
+    Type: String
+    Default: staging
+    AllowedValues: [development, staging, production]
+    Description: Environment name
+
+  PasswordMinLength:
+    Type: Number
+    Default: 12
+    MinValue: 8
+    MaxValue: 99
+    Description: Minimum password length
+
+  MfaConfiguration:
+    Type: String
+    Default: OPTIONAL
+    AllowedValues: [OFF, OPTIONAL, ON]
+    Description: MFA configuration for user pool
+
+  AdvancedSecurityMode:
+    Type: String
+    Default: AUDIT
+    AllowedValues: [OFF, AUDIT, ENFORCED]
+    Description: Advanced security mode
+
+  CallbackUrls:
+    Type: CommaDelimitedList
+    Default: "http://localhost:3000/callback,https://staging.universalstamps.io/callback"
+    Description: Allowed callback URLs for OAuth
+
+  LogoutUrls:
+    Type: CommaDelimitedList  
+    Default: "http://localhost:3000/logout,https://staging.universalstamps.io/logout"
+    Description: Allowed logout URLs for OAuth
+
+  SmsExternalId:
+    Type: String
+    Default: usp-cognito-sms
+    Description: External ID for SMS role
+
+Conditions:
+  IsProduction: !Equals [!Ref Environment, production]
+  EnableAdvancedSecurity: !Not [!Equals [!Ref AdvancedSecurityMode, OFF]]
+
+Resources:
+  # Random suffix for Cognito domain
+  CognitoDomainSuffix:
+    Type: AWS::CloudFormation::CustomResource
+    Properties:
+      ServiceToken: !GetAtt RandomStringFunction.Arn
+      Length: 8
+
+  # Lambda function to generate random string
+  RandomStringFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub "${ProjectName}-${Environment}-random-string"
+      Runtime: python3.9
+      Handler: index.lambda_handler
+      Role: !GetAtt RandomStringFunctionRole.Arn
+      Code:
+        ZipFile: |
+          import json
+          import random
+          import string
+          import boto3
+          import cfnresponse
+          
+          def lambda_handler(event, context):
+              try:
+                  if event['RequestType'] == 'Create' or event['RequestType'] == 'Update':
+                      length = int(event['ResourceProperties'].get('Length', 8))
+                      random_string = ''.join(random.choices(string.ascii_lowercase + string.digits, k=length))
+                      cfnresponse.send(event, context, cfnresponse.SUCCESS, {'Value': random_string})
+                  else:
+                      cfnresponse.send(event, context, cfnresponse.SUCCESS, {})
+              except Exception as e:
+                  print(f"Error: {str(e)}")
+                  cfnresponse.send(event, context, cfnresponse.FAILED, {})
+
+  RandomStringFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${ProjectName}-${Environment}-random-string-role"
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+
+  # Cognito User Pool
+  CognitoUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub "${ProjectName}-${Environment}-users"
+      
+      # User Pool Settings
+      AliasAttributes:
+        - email
+      AutoVerifiedAttributes:
+        - email
+        
+      # Password Policy
+      Policies:
+        PasswordPolicy:
+          MinimumLength: !Ref PasswordMinLength
+          RequireLowercase: true
+          RequireUppercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+          TemporaryPasswordValidityDays: 7
+          
+      # Email Configuration
+      EmailConfiguration:
+        EmailSendingAccount: COGNITO_DEFAULT
+        
+      # MFA Configuration
+      MfaConfiguration: !Ref MfaConfiguration
+      EnabledMfas:
+        - SOFTWARE_TOKEN_MFA
+        - SMS_MFA
+        
+      # SMS Configuration
+      SmsConfiguration:
+        ExternalId: !Ref SmsExternalId
+        SnsCallerArn: !GetAtt CognitoSMSRole.Arn
+        
+      # Custom Attributes Schema
+      Schema:
+        - Name: email
+          AttributeDataType: String
+          Required: true
+          Mutable: true
+        - Name: role
+          AttributeDataType: String
+          Required: false
+          Mutable: false
+          StringAttributeConstraints:
+            MinLength: 1
+            MaxLength: 50
+        - Name: plan
+          AttributeDataType: String
+          Required: false
+          Mutable: true
+          StringAttributeConstraints:
+            MinLength: 1
+            MaxLength: 50
+        - Name: bitcoin_address
+          AttributeDataType: String
+          Required: false
+          Mutable: true
+          StringAttributeConstraints:
+            MinLength: 26
+            MaxLength: 62
+            
+      # Account Recovery
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - Name: verified_email
+            Priority: 1
+          - Name: verified_phone_number
+            Priority: 2
+            
+      # Admin Create User Config
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: false
+        InviteMessageTemplate:
+          EmailMessage: "Welcome to Universal Stamps Protocol! Your username is {username} and temporary password is {####}. Please log in and change your password."
+          EmailSubject: "Welcome to Universal Stamps Protocol"
+          SMSMessage: "Your Universal Stamps Protocol username is {username} and temporary password is {####}"
+          
+      # Email Verification Template
+      VerificationMessageTemplate:
+        DefaultEmailOption: CONFIRM_WITH_LINK
+        EmailMessageByLink: "Welcome to Universal Stamps Protocol! Please click the link below to verify your email address: {##Click Here##}"
+        EmailSubjectByLink: "Universal Stamps Protocol - Verify your email"
+        
+      # Device Configuration
+      DeviceConfiguration:
+        ChallengeRequiredOnNewDevice: true
+        DeviceOnlyRememberedOnUserPrompt: false
+        
+      # User Pool Add-ons
+      UserPoolAddOns:
+        AdvancedSecurityMode: !If [EnableAdvancedSecurity, !Ref AdvancedSecurityMode, !Ref "AWS::NoValue"]
+        
+      UserPoolTags:
+        Name: !Sub "${ProjectName}-${Environment}-user-pool"
+        Environment: !Ref Environment
+        Project: "Universal Stamps Protocol"
+        Component: "Authentication"
+        ManagedBy: "CloudFormation"
+
+  # User Pool Client for Web Application
+  CognitoUserPoolWebClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: !Sub "${ProjectName}-${Environment}-web-client"
+      UserPoolId: !Ref CognitoUserPool
+      
+      # Client Settings
+      GenerateSecret: false
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+      EnablePropagateAdditionalUserContextData: false
+      
+      # Token Validity
+      IdTokenValidity: 60  # minutes
+      AccessTokenValidity: 60  # minutes
+      RefreshTokenValidity: 30  # days
+      
+      TokenValidityUnits:
+        IdToken: minutes
+        AccessToken: minutes
+        RefreshToken: days
+        
+      # OAuth Configuration
+      AllowedOAuthFlows:
+        - code
+        - implicit
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthScopes:
+        - email
+        - openid
+        - profile
+        - aws.cognito.signin.user.admin
+        
+      # Callback URLs
+      CallbackURLs: !Ref CallbackUrls
+      LogoutURLs: !Ref LogoutUrls
+      
+      # Supported Identity Providers
+      SupportedIdentityProviders:
+        - COGNITO
+        
+      # Explicit Auth Flows
+      ExplicitAuthFlows:
+        - ALLOW_ADMIN_USER_PASSWORD_AUTH
+        - ALLOW_CUSTOM_AUTH
+        - ALLOW_USER_PASSWORD_AUTH
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+        
+      # Read and Write Attributes
+      ReadAttributes:
+        - email
+        - email_verified
+        - family_name
+        - given_name
+        - custom:role
+        - custom:plan
+        - custom:bitcoin_address
+        
+      WriteAttributes:
+        - email
+        - family_name
+        - given_name
+        - custom:plan
+        - custom:bitcoin_address
+
+  # User Pool Client for API/Backend
+  CognitoUserPoolAPIClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: !Sub "${ProjectName}-${Environment}-api-client"
+      UserPoolId: !Ref CognitoUserPool
+      
+      # Client Settings for backend services
+      GenerateSecret: true
+      PreventUserExistenceErrors: ENABLED
+      EnableTokenRevocation: true
+      
+      # Token Validity
+      IdTokenValidity: 60
+      AccessTokenValidity: 60
+      RefreshTokenValidity: 30
+      
+      TokenValidityUnits:
+        IdToken: minutes
+        AccessToken: minutes
+        RefreshToken: days
+        
+      # OAuth Configuration for server-to-server
+      AllowedOAuthFlows:
+        - client_credentials
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthScopes:
+        - aws.cognito.signin.user.admin
+        
+      # Auth flows for API client
+      ExplicitAuthFlows:
+        - ALLOW_ADMIN_USER_PASSWORD_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+
+  # User Pool Domain
+  CognitoUserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      Domain: !Sub "${ProjectName}-${Environment}-auth-${CognitoDomainSuffix.Value}"
+      UserPoolId: !Ref CognitoUserPool
+
+  # IAM Role for SMS MFA
+  CognitoSMSRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${ProjectName}-${Environment}-cognito-sms-role"
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cognito-idp.amazonaws.com
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                "sts:ExternalId": !Ref SmsExternalId
+      Policies:
+        - PolicyName: SMSPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - sns:Publish
+                Resource: "*"
+      Tags:
+        - Key: Name
+          Value: !Sub "${ProjectName}-${Environment}-cognito-sms-role"
+
+  # Identity Pool
+  CognitoIdentityPool:
+    Type: AWS::Cognito::IdentityPool
+    Properties:
+      IdentityPoolName: !Sub "${ProjectName}_${Environment}_identity_pool"
+      AllowUnauthenticatedIdentities: false
+      AllowClassicFlow: false
+      CognitoIdentityProviders:
+        - ClientId: !Ref CognitoUserPoolWebClient
+          ProviderName: !GetAtt CognitoUserPool.ProviderName
+          ServerSideTokenCheck: false
+
+  # IAM Role for authenticated users
+  AuthenticatedRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${ProjectName}-${Environment}-cognito-authenticated-role"
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: cognito-identity.amazonaws.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                "cognito-identity.amazonaws.com:aud": !Ref CognitoIdentityPool
+              "ForAnyValue:StringLike":
+                "cognito-identity.amazonaws.com:amr": authenticated
+      Policies:
+        - PolicyName: AuthenticatedPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - execute-api:Invoke
+                Resource: !Sub "arn:aws:execute-api:${AWS::Region}:*:*/*/api/*"
+
+  # Identity Pool Role Attachment
+  IdentityPoolRoleAttachment:
+    Type: AWS::Cognito::IdentityPoolRoleAttachment
+    Properties:
+      IdentityPoolId: !Ref CognitoIdentityPool
+      Roles:
+        authenticated: !GetAtt AuthenticatedRole.Arn
+      RoleMappings:
+        userpool:
+          Type: Token
+          AmbiguousRoleResolution: AuthenticatedRole
+          IdentityProvider: !Sub "${CognitoUserPool}:${CognitoUserPoolWebClient}"
+
+  # CloudWatch Log Group
+  CognitoLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/cognito/${ProjectName}-${Environment}"
+      RetentionInDays: !If [IsProduction, 30, 7]
+
+  # CloudWatch Alarms
+  CognitoSignInErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${ProjectName}-${Environment}-cognito-sign-in-errors"
+      AlarmDescription: "High number of Cognito sign-in errors"
+      ComparisonOperator: GreaterThanThreshold
+      EvaluationPeriods: 2
+      MetricName: SignInSuccesses
+      Namespace: AWS/Cognito
+      Period: 300
+      Statistic: Sum
+      Threshold: 10
+      Dimensions:
+        - Name: UserPool
+          Value: !Ref CognitoUserPool
+        - Name: UserPoolClient
+          Value: !Ref CognitoUserPoolWebClient
+
+Outputs:
+  UserPoolId:
+    Description: ID of the Cognito User Pool
+    Value: !Ref CognitoUserPool
+    Export:
+      Name: !Sub "${AWS::StackName}-UserPoolId"
+
+  UserPoolArn:
+    Description: ARN of the Cognito User Pool
+    Value: !GetAtt CognitoUserPool.Arn
+    Export:
+      Name: !Sub "${AWS::StackName}-UserPoolArn"
+
+  UserPoolProviderName:
+    Description: Provider name of the Cognito User Pool
+    Value: !GetAtt CognitoUserPool.ProviderName
+    Export:
+      Name: !Sub "${AWS::StackName}-UserPoolProviderName"
+
+  WebClientId:
+    Description: ID of the Cognito User Pool Web Client
+    Value: !Ref CognitoUserPoolWebClient
+    Export:
+      Name: !Sub "${AWS::StackName}-WebClientId"
+
+  APIClientId:
+    Description: ID of the Cognito User Pool API Client
+    Value: !Ref CognitoUserPoolAPIClient
+    Export:
+      Name: !Sub "${AWS::StackName}-APIClientId"
+
+  UserPoolDomain:
+    Description: Cognito User Pool Domain
+    Value: !Ref CognitoUserPoolDomain
+    Export:
+      Name: !Sub "${AWS::StackName}-UserPoolDomain"
+
+  IdentityPoolId:
+    Description: ID of the Cognito Identity Pool
+    Value: !Ref CognitoIdentityPool
+    Export:
+      Name: !Sub "${AWS::StackName}-IdentityPoolId"
+
+  HostedUIURL:
+    Description: Cognito Hosted UI URL
+    Value: !Sub "https://${CognitoUserPoolDomain}.auth.${AWS::Region}.amazoncognito.com"
+    Export:
+      Name: !Sub "${AWS::StackName}-HostedUIURL"
+
+  LoginURL:
+    Description: Cognito Login URL
+    Value: !Sub "https://${CognitoUserPoolDomain}.auth.${AWS::Region}.amazoncognito.com/login"
+    Export:
+      Name: !Sub "${AWS::StackName}-LoginURL"
+
+  LogoutURL:
+    Description: Cognito Logout URL
+    Value: !Sub "https://${CognitoUserPoolDomain}.auth.${AWS::Region}.amazoncognito.com/logout"
+    Export:
+      Name: !Sub "${AWS::StackName}-LogoutURL"
+
+  SignupURL:
+    Description: Cognito Signup URL
+    Value: !Sub "https://${CognitoUserPoolDomain}.auth.${AWS::Region}.amazoncognito.com/signup"
+    Export:
+      Name: !Sub "${AWS::StackName}-SignupURL"
+
+  CognitoConfig:
+    Description: Complete Cognito configuration
+    Value: !Sub |
+      {
+        "userPoolId": "${CognitoUserPool}",
+        "webClientId": "${CognitoUserPoolWebClient}",
+        "identityPoolId": "${CognitoIdentityPool}",
+        "region": "${AWS::Region}",
+        "domain": "${CognitoUserPoolDomain}",
+        "hostedUIURL": "https://${CognitoUserPoolDomain}.auth.${AWS::Region}.amazoncognito.com"
+      }
+    Export:
+      Name: !Sub "${AWS::StackName}-CognitoConfig"

@@ -1,0 +1,103 @@
+# Multi-stage build for USP API - Secure Implementation
+FROM node:18.19.0-alpine3.19 AS builder
+
+# Add security labels
+LABEL maintainer="Universal Stamps Protocol"
+LABEL security.scan="enabled"
+LABEL version="1.0.0"
+LABEL description="USP API - Secure Production Build"
+
+# Set working directory
+WORKDIR /app
+
+# Update packages for security
+RUN apk update && apk upgrade && \
+    apk add --no-cache python3 make g++ && \
+    rm -rf /var/cache/apk/*
+
+# Create non-root user for build process
+RUN addgroup -g 1001 -S builder && \
+    adduser -S builder -u 1001 -G builder -h /home/builder && \
+    chown builder:builder /app
+
+# Switch to non-root user for build
+USER builder
+
+# Copy package files with proper ownership
+COPY --chown=builder:builder package*.json ./
+COPY --chown=builder:builder packages/api/package*.json ./packages/api/
+COPY --chown=builder:builder packages/core/package*.json ./packages/core/
+COPY --chown=builder:builder packages/wallet/package*.json ./packages/wallet/
+COPY --chown=builder:builder packages/smart-mode/package*.json ./packages/smart-mode/
+
+# Install dependencies with security audit
+RUN npm ci --only=production --audit && \
+    npm cache clean --force
+
+# Copy source code with proper ownership
+COPY --chown=builder:builder packages/api ./packages/api
+COPY --chown=builder:builder packages/core ./packages/core
+COPY --chown=builder:builder packages/wallet ./packages/wallet
+COPY --chown=builder:builder packages/smart-mode ./packages/smart-mode
+COPY --chown=builder:builder tsconfig.json ./
+
+# Build the application with security optimizations
+RUN cd packages/api && npm run build && \
+    cd ../core && npm run build && \
+    cd ../wallet && npm run build && \
+    cd ../smart-mode && npm run build
+
+# Production stage - Security Hardened
+FROM node:18.19.0-alpine3.19 AS production
+
+# Add security labels
+LABEL maintainer="Universal Stamps Protocol"
+LABEL security.scan="enabled"
+LABEL version="1.0.0"
+LABEL description="USP API - Secure Runtime"
+
+# Update packages for security and add minimal tools
+RUN apk update && apk upgrade && \
+    apk add --no-cache curl wget tini && \
+    rm -rf /var/cache/apk/* && \
+    # Remove unnecessary files and setuid binaries
+    find /usr -type f -perm /6000 -exec chmod -s {} \;
+
+# Create non-root user with proper security settings
+RUN addgroup -g 1001 -S usp && \
+    adduser -S usp -u 1001 -G usp -h /home/usp -s /sbin/nologin
+
+# Set working directory
+WORKDIR /app
+
+# Copy built application from builder stage with proper ownership
+COPY --from=builder --chown=usp:usp /app/node_modules ./node_modules
+COPY --from=builder --chown=usp:usp /app/packages ./packages
+COPY --from=builder --chown=usp:usp /app/package*.json ./
+COPY --from=builder --chown=usp:usp /app/tsconfig.json ./
+
+# Create logs directory with proper permissions
+RUN mkdir -p /app/logs && \
+    chown -R usp:usp /app/logs && \
+    chmod 755 /app/logs
+
+# Create health check script
+RUN echo '#!/bin/sh\ncurl -f --max-time 5 http://localhost:3001/health || exit 1' > /app/healthcheck.sh && \
+    chmod +x /app/healthcheck.sh && \
+    chown usp:usp /app/healthcheck.sh
+
+# Switch to non-root user for security
+USER usp
+
+# Expose only required port
+EXPOSE 3001
+
+# Enhanced health check with security considerations
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD /app/healthcheck.sh
+
+# Use tini as init system for proper signal handling
+ENTRYPOINT ["/sbin/tini", "--"]
+
+# Start the application with proper security
+CMD ["npm", "run", "start:api"]

@@ -1,0 +1,40 @@
+{
+  "name": "@usp/wallet",
+  "version": "1.0.0",
+  "description": "Universal Stamps Protocol - Bitcoin Wallet Integration Layer",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "jest",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint src/**/*.ts"
+  },
+  "dependencies": {
+    "bitcoinjs-lib": "^6.1.7",
+    "bitcoinjs-message": "^2.2.0",
+    "events": "^3.3.0"
+  },
+  "devDependencies": {
+    "@types/bitcoinjs-lib": "^5.0.4",
+    "@types/jest": "^28.1.8",
+    "@types/node": "^20.0.0",
+    "jest": "^28.1.3",
+    "jest-environment-jsdom": "^30.0.5",
+    "ts-jest": "^28.0.8",
+    "typescript": "^5.0.0"
+  },
+  "peerDependencies": {
+    "@usp/core": "*"
+  },
+  "keywords": [
+    "bitcoin",
+    "wallet",
+    "usp",
+    "stamps",
+    "blockchain"
+  ],
+  "author": "Universal Stamps Protocol",
+  "license": "MIT"
+}

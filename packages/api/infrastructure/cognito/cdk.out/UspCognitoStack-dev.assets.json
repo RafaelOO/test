@@ -1,0 +1,20 @@
+{
+  "version": "36.0.0",
+  "files": {
+    "404cd07022b0619d224b86cba4f9b07aa991d5d8dfaaf12eabfb67f778717b9f": {
+      "source": {
+        "path": "UspCognitoStack-dev.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "938441587313-us-east-1": {
+          "bucketName": "cdk-hnb659fds-assets-938441587313-us-east-1",
+          "objectKey": "404cd07022b0619d224b86cba4f9b07aa991d5d8dfaaf12eabfb67f778717b9f.json",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::938441587313:role/cdk-hnb659fds-file-publishing-role-938441587313-us-east-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

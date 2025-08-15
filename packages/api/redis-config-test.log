@@ -1,0 +1,32 @@
+
+> @usp/api@1.0.0 test
+> jest --no-coverage src/config/__tests__/redis.test.ts --coverage --coverageReporters=text 2
+
+  console.error
+    Redis security validation failed: [
+      {
+        severity: 'high',
+        message: 'Redis password is too short',
+        recommendation: 'Use a password with at least 16 characters',
+        code: 'WEAK_PASSWORD'
+      }
+    ]
+
+      107 |       );
+      108 |       if (criticalIssues.length > 0) {
+    > 109 |         console.error('Redis security validation failed:', criticalIssues);
+          |                 ^
+      110 |         logConnectionAttempt(false, config, new Error('Security validation failed'));
+      111 |         return null;
+      112 |       }
+
+      at error (src/config/redis.ts:109:17)
+      at Object.<anonymous> (src/config/__tests__/redis.test.ts:212:39)
+
+-------------------|---------|----------|---------|---------|-------------------------------------------------------------------------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                                                                   
+-------------------|---------|----------|---------|---------|-------------------------------------------------------------------------------------
+All files          |   69.86 |    66.66 |   65.71 |   70.23 |                                                                                     
+ redis-security.ts |   45.36 |    45.12 |   52.94 |   44.79 | 52-59,70,80,116-122,139-145,161-167,172-178,183-192,202-207,237,252-278,304,320-368 
+ redis.ts          |   89.34 |    85.86 |   77.77 |   90.75 | 72-73,87-88,119-132,145,173,290,328,334                                             
+-------------------|---------|----------|---------|---------|-------------------------------------------------------------------------------------

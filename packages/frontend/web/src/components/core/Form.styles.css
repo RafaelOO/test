@@ -1,0 +1,318 @@
+/* Form Field Base Styles */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.form-field--password {
+  position: relative;
+}
+
+/* Label Styles */
+.form-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+  line-height: 1.25;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.form-label__required {
+  color: #ef4444;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* Input Container */
+.form-input-container,
+.form-select-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Input Base Styles */
+.form-input,
+.form-select {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #374151;
+  background-color: white;
+  transition: all 0.15s ease-in-out;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-input--focused,
+.form-select--focused {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.form-input:hover,
+.form-select:hover {
+  border-color: #9ca3af;
+}
+
+.form-input:disabled,
+.form-select:disabled {
+  background-color: #f9fafb;
+  color: #9ca3af;
+  cursor: not-allowed;
+  border-color: #e5e7eb;
+}
+
+.form-input::placeholder {
+  color: #9ca3af;
+}
+
+/* Error States */
+.form-input--error,
+.form-select--error {
+  border-color: #ef4444;
+}
+
+.form-input--error:focus,
+.form-select--error:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+/* Select Specific Styles */
+.form-select {
+  appearance: none;
+  background-image: none;
+  cursor: pointer;
+  padding-right: 3rem;
+}
+
+.form-select--placeholder {
+  color: #9ca3af;
+}
+
+.form-select-container {
+  position: relative;
+}
+
+.form-select__chevron {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #6b7280;
+}
+
+.form-select__chevron-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.form-select:focus + .form-select__chevron {
+  color: #3b82f6;
+}
+
+.form-select:disabled + .form-select__chevron {
+  color: #d1d5db;
+}
+
+/* Password Toggle Button */
+.form-input__password-toggle {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s ease-in-out;
+  outline: none;
+}
+
+.form-input__password-toggle:hover {
+  color: #374151;
+}
+
+.form-input__password-toggle:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.form-input__toggle-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Password input with toggle */
+.form-field--password .form-input {
+  padding-right: 3rem;
+}
+
+/* Error and Helper Text */
+.form-error,
+.form-helper-text {
+  font-size: 0.875rem;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.form-error {
+  color: #ef4444;
+}
+
+.form-helper-text {
+  color: #6b7280;
+}
+
+/* Input Types */
+.form-input[type="number"]::-webkit-outer-spin-button,
+.form-input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.form-input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.form-input[type="search"] {
+  -webkit-appearance: none;
+}
+
+.form-input[type="search"]::-webkit-search-decoration,
+.form-input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .form-input,
+  .form-select {
+    padding: 0.6875rem 0.875rem;
+    font-size: 1rem; /* Prevent zoom on iOS */
+  }
+  
+  .form-field--password .form-input {
+    padding-right: 2.75rem;
+  }
+  
+  .form-select {
+    padding-right: 2.75rem;
+  }
+  
+  .form-input__password-toggle,
+  .form-select__chevron {
+    right: 0.625rem;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .form-input,
+  .form-select {
+    border-width: 2px;
+  }
+  
+  .form-input:focus,
+  .form-select:focus {
+    border-width: 2px;
+    box-shadow: 0 0 0 2px currentColor;
+  }
+  
+  .form-input--error,
+  .form-select--error {
+    border-color: #000;
+    color: #000;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .form-input,
+  .form-select,
+  .form-input__password-toggle {
+    transition: none;
+  }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .form-label {
+    color: #e5e7eb;
+  }
+  
+  .form-input,
+  .form-select {
+    background-color: #374151;
+    border-color: #4b5563;
+    color: #f9fafb;
+  }
+  
+  .form-input:focus,
+  .form-select:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+  }
+  
+  .form-input:hover,
+  .form-select:hover {
+    border-color: #6b7280;
+  }
+  
+  .form-input:disabled,
+  .form-select:disabled {
+    background-color: #1f2937;
+    color: #6b7280;
+    border-color: #374151;
+  }
+  
+  .form-input::placeholder {
+    color: #9ca3af;
+  }
+  
+  .form-select--placeholder {
+    color: #9ca3af;
+  }
+  
+  .form-select__chevron,
+  .form-input__password-toggle {
+    color: #9ca3af;
+  }
+  
+  .form-select:focus + .form-select__chevron {
+    color: #60a5fa;
+  }
+  
+  .form-input__password-toggle:hover {
+    color: #d1d5db;
+  }
+  
+  .form-helper-text {
+    color: #9ca3af;
+  }
+}
+
+/* Focus visible for better accessibility */
+.form-input:focus-visible,
+.form-select:focus-visible,
+.form-input__password-toggle:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}

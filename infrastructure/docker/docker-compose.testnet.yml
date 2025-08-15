@@ -1,0 +1,147 @@
+version: '3.8'
+
+services:
+  # Bitcoin Testnet Node
+  bitcoin-testnet:
+    image: ruimarinho/bitcoin-core:latest
+    container_name: usp-bitcoin-testnet
+    ports:
+      - "18332:18332"  # Testnet RPC port
+      - "18333:18333"  # Testnet P2P port
+    volumes:
+      - bitcoin_testnet_data:/home/bitcoin/.bitcoin
+      - ./bitcoin-testnet.conf:/home/bitcoin/.bitcoin/bitcoin.conf
+    command:
+      - -testnet=1
+      - -server=1
+      - -rpcuser=testuser
+      - -rpcpassword=testpass
+      - -rpcbind=0.0.0.0
+      - -rpcallowip=0.0.0.0/0
+      - -txindex=1
+      - -addresstype=bech32
+      - -changetype=bech32
+      - -rest=1
+    networks:
+      - usp-network
+    healthcheck:
+      test: ["CMD", "bitcoin-cli", "-testnet", "-rpcuser=testuser", "-rpcpassword=testpass", "getblockchaininfo"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+
+  # PostgreSQL Database (same as regtest)
+  postgres:
+    image: postgres:15-alpine
+    container_name: usp-postgres-testnet
+    ports:
+      - "5433:5432"  # Different port to avoid conflicts
+    environment:
+      - POSTGRES_DB=usp_testnet
+      - POSTGRES_USER=usp_user
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-usp_password}
+    volumes:
+      - postgres_testnet_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    networks:
+      - usp-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U usp_user -d usp_testnet"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Redis Cache (shared)
+  redis:
+    image: redis:7-alpine
+    container_name: usp-redis-testnet
+    ports:
+      - "6380:6379"  # Different port
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_testnet_data:/data
+    networks:
+      - usp-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # API Service
+  api:
+    build: 
+      context: ../../packages/api
+      dockerfile: ../../infrastructure/docker/Dockerfile.api
+    container_name: usp-api-testnet
+    ports:
+      - "4001:4000"  # Different external port
+    environment:
+      - NODE_ENV=testnet
+      - BITCOIN_NETWORK=testnet
+      - BITCOIN_RPC_URL=http://bitcoin-testnet:18332
+      - BITCOIN_RPC_USER=testuser
+      - BITCOIN_RPC_PASS=testpass
+      - REDIS_URL=redis://redis:6379
+      - DATABASE_URL=postgresql://usp_user:${POSTGRES_PASSWORD:-usp_password}@postgres:5432/usp_testnet
+      - PORT=4000
+      - CORS_ORIGIN=http://localhost:3001
+    depends_on:
+      bitcoin-testnet:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - usp-network
+    volumes:
+      - ../../packages/api:/app
+      - /app/node_modules
+    command: sh -c "npm run build && npm start"
+
+  # Frontend Service
+  frontend:
+    build:
+      context: ../../packages/frontend/web
+      dockerfile: ../../../infrastructure/docker/Dockerfile.frontend
+    container_name: usp-frontend-testnet
+    ports:
+      - "3001:3000"  # Different external port
+    environment:
+      - REACT_APP_API_URL=http://localhost:4001
+      - REACT_APP_BITCOIN_NETWORK=testnet
+      - REACT_APP_ENVIRONMENT=testnet
+    depends_on:
+      - api
+    networks:
+      - usp-network
+    volumes:
+      - ../../packages/frontend/web:/app
+      - /app/node_modules
+
+  # Nginx Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    container_name: usp-nginx-testnet
+    ports:
+      - "8080:80"   # Different port for testnet
+      - "8443:443"
+    volumes:
+      - ./nginx/nginx.testnet.conf:/etc/nginx/nginx.conf
+      - ./nginx/ssl:/etc/nginx/ssl
+    depends_on:
+      - frontend
+      - api
+    networks:
+      - usp-network
+
+volumes:
+  bitcoin_testnet_data:
+  postgres_testnet_data:
+  redis_testnet_data:
+
+networks:
+  usp-network:
+    driver: bridge

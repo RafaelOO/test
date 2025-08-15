@@ -1,0 +1,244 @@
+.transaction-volume-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chart-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: var(--card-secondary, #f8f9fa);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.summary-label {
+  font-size: 0.8rem;
+  color: var(--text-secondary, #666666);
+  margin-bottom: 2px;
+}
+
+.summary-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--primary-color, #2563eb);
+}
+
+.summary-breakdown {
+  display: flex;
+  gap: 24px;
+}
+
+.summary-mode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.summary-mode span {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.summary-mode small {
+  font-size: 0.75rem;
+  margin-top: 2px;
+  opacity: 0.8;
+}
+
+.transaction-volume-tooltip {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  min-width: 200px;
+}
+
+.tooltip-header {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--text-color, #333333);
+  margin-bottom: 8px;
+  border-bottom: 1px solid #e5e7eb;
+  padding-bottom: 4px;
+}
+
+.tooltip-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tooltip-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.tooltip-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tooltip-label {
+  color: var(--text-secondary, #666666);
+  min-width: 60px;
+}
+
+.tooltip-value {
+  font-weight: 600;
+  color: var(--text-color, #333333);
+}
+
+.tooltip-total {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 0.85rem;
+  color: var(--text-color, #333333);
+}
+
+.transaction-volume-legend {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 16px 0 8px 0;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+  user-select: none;
+}
+
+.legend-item:hover {
+  opacity: 0.8;
+}
+
+.legend-item.hidden {
+  opacity: 0.4;
+}
+
+.legend-item.hidden .legend-color {
+  background-color: var(--text-secondary, #666666) !important;
+}
+
+.legend-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.legend-text {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-color, #333333);
+}
+
+.chart-controls {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.period-info {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #666666);
+  background: var(--card-secondary, #f8f9fa);
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+
+/* Dark Mode Support */
+[data-theme="dark"] .transaction-volume-tooltip {
+  background: #374151;
+  border-color: #4b5563;
+}
+
+[data-theme="dark"] .tooltip-header {
+  border-bottom-color: #4b5563;
+}
+
+[data-theme="dark"] .tooltip-total {
+  border-top-color: #4b5563;
+}
+
+[data-theme="dark"] .chart-summary,
+[data-theme="dark"] .period-info {
+  background: var(--card-secondary, #374151);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .chart-summary {
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+  
+  .summary-breakdown {
+    justify-content: space-around;
+    gap: 16px;
+  }
+  
+  .summary-mode span {
+    font-size: 1rem;
+  }
+  
+  .transaction-volume-legend {
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  
+  .tooltip-item {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .chart-summary {
+    padding: 12px;
+  }
+  
+  .summary-value {
+    font-size: 1.3rem;
+  }
+  
+  .summary-breakdown {
+    gap: 12px;
+  }
+  
+  .summary-mode span {
+    font-size: 0.9rem;
+  }
+  
+  .summary-mode small {
+    font-size: 0.7rem;
+  }
+  
+  .transaction-volume-legend {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .transaction-volume-tooltip {
+    min-width: 160px;
+  }
+}
